@@ -5,15 +5,6 @@ title: Cvičení 11
 
 # Unity a rozšířená realita
 
-## [Prezentace](DOPLNIT_ODKAZ){ .md-button .md-button--primary target="_blank" }
-
-Na cvičení vytvoříme mobilní aplikaci pro Android se dvěma scénami:
-
-- **Menu** s&nbsp;tlačítky pro přepínání scén,
-- **Markerless AR**: model kostela sv. Bartoloměje ve Frymburku postavíme klepnutím na stůl nebo podlahu a&nbsp;gesty ho otáčíme a&nbsp;zvětšujeme.
-
-Na příštím cvičení (12) umístíme obsah do skutečného prostoru pomocí vizuálního poziciování **Immersal VPS**. Rozšířená realita nad vytištěnou mapou (**marker AR**) je na konci návodu jako volitelná úloha.
-
 ``` Použitá verze: Unity 6000.4.0f1 (Unity 6.4), AR Foundation 6.4, Google ARCore XR Plug-in ```
 
 | Část | Obsah | Orientační čas |
