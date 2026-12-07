@@ -671,7 +671,7 @@ Gesta dvěma prsty přidáme bezplatným doplňkem **Lean Touch** z&nbsp;Asset S
 - v&nbsp;telefonu zapneme režim pro vývojáře (7× klepnout na *Číslo sestavení* v&nbsp;informacích o&nbsp;telefonu) a&nbsp;v&nbsp;něm *Ladění přes USB*; telefon připojíme kabelem a&nbsp;povolíme ladění z&nbsp;počítače
 - *File > Build Profiles* → **Android** → v&nbsp;*Scene List* zkontrolujeme pořadí scén (`Menu`, `MarkerlessAR`)
 - *Edit > Project Settings > Player* → *Company Name*, *Product Name* (název aplikace v&nbsp;telefonu)
-- v&nbsp;*Build Profiles* vybereme telefon v&nbsp;*Run Device* a&nbsp;klikneme na **Build and Run**; Unity vytvoří soubor `.apk` a&nbsp;nainstaluje ho
+- v&nbsp;*Build Profiles* vybereme telefon v&nbsp;*Run Device* a&nbsp;klikneme na **Build and Run**; Unity vytvoří soubor `.apk` a&nbsp;nainstaluje ho 
 
 <figure markdown>
 ![](../assets/cviceni11/krok10.jpg){ width="400" }
