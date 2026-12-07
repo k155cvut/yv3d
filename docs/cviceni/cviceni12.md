@@ -3,9 +3,21 @@ icon: custom/vc-numeric-12-box
 title: Cvičení 12
 ---
 
-# Immersal VPS – rozšířená realita v&nbsp;konkrétním místě
+# Mobilní aplikace s geolokalizovanou AR
 
-## [Prezentace](DOPLNIT_ODKAZ){ .md-button .md-button--primary target="_blank" }
+## Doporučená literatura
+
+- Mužík, F. a Běloch, L. (2026): Using a Visual Positioning System for a Geolocated Visualization of an Archaeological Site in Augmented Reality. ISPRS International Journal of Geo-Information, 15(5), 219. <https://doi.org/10.3390/ijgi15050219>
+
+- Jorová, E. (2025): [Vizualizace zaniklé vsi Zadní Jetřichovice na Děčínsku s podporou prostředků rozšířené reality](http://hdl.handle.net/10467/124819). ČVUT v Praze.
+
+- Havrdová, R. (2025): [Vizualizace zaniklé obce Sklenářovice pomocí rozšířené reality](http://hdl.handle.net/10467/124803). ČVUT v Praze.
+
+- Dufek, J. (2026): [Virtuální vizualizace movitých kulturních památek pomocí moderních technologií v Mariánské Týnici](https://hdl.handle.net/10467/183751). ČVUT v Praze.
+
+- Immesal SDK Documentation: <https://developers.immersal.com/docs/immersal-sdk/>
+
+
 
 V&nbsp;minulém cvičení byl obsah AR na stole nebo na značce. Pokud chceme virtuální objekty umístit **na konkrétní místo v&nbsp;prostoru** – informační panel u&nbsp;dveří, rekonstrukci zaniklé stavby na jejím původním místě, navigační šipky na chodbě – potřebujeme vědět, kde přesně telefon je. GPS je pro to nepřesná (metry až desítky metrů) a&nbsp;uvnitř budov nefunguje.
 

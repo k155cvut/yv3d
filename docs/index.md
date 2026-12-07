@@ -182,13 +182,13 @@ Výuka je vedena formou workshopu, přičemž přednášky bezprostředně před
     <tr style="border-top:2px solid #aaa;">
       <td style="text-align:center; font-weight:bold; padding:8px 12px;">11</td>
       <td style="text-align:center; padding:8px 12px;">03.12.2026</td>
-      <td style="padding:8px 12px;">Úvod do Unity. Markerless a marker-based AR</td>
+      <td style="padding:8px 12px;">Úvod do Unity. Markerless AR</td>
       <td style="text-align:center; padding:8px 12px;">František Mužík</td>
     </tr>
     <tr style="border-top:2px solid #aaa;">
       <td style="text-align:center; font-weight:bold; padding:8px 12px;">12</td>
       <td style="text-align:center; padding:8px 12px;">10.12.2026</td>
-      <td style="padding:8px 12px;">Tvorba mobilní aplikace s geolokalizovanou AR</td>
+      <td style="padding:8px 12px;">Mobilní aplikace s geolokalizovanou AR</td>
       <td style="text-align:center; padding:8px 12px;">František Mužík</td>
     </tr>
     <tr style="border-top:2px solid #aaa; border-bottom:2px solid #aaa;">

@@ -5,8 +5,8 @@ nav:
       - Základy 3D v ArcGIS Pro: cviceni/cviceni3.md
       - Úvod do 3D tisku. Základní principy a jednobarevný tisk: cviceni/uvod3Dtisk.md
       - Barevný tisk. Tisk 3D modelu mapy města: cviceni/osm3Dtisk.md
-      - Webová rozšířená realita: cviceni/cviceni11.md
-      - Tvorba mobilní aplikace v Unity: cviceni/cviceni12.md
+      - Úvod do Unity. Markerless AR: cviceni/cviceni11.md
+      - Mobilní aplikace s geolokalizovanou AR: cviceni/cviceni12.md
 
 plugins:
   - search
