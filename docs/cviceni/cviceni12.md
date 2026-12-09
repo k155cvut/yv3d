@@ -18,27 +18,15 @@ title: Cvičení 12
 - Immesal SDK Documentation: <https://developers.immersal.com/docs/immersal-sdk/>
 
 
-
-V&nbsp;minulém cvičení byl obsah AR na stole nebo na značce. Pokud chceme virtuální objekty umístit **na konkrétní místo v&nbsp;prostoru** – informační panel u&nbsp;dveří, rekonstrukci zaniklé stavby na jejím původním místě, navigační šipky na chodbě – potřebujeme vědět, kde přesně telefon je. GPS je pro to nepřesná (metry až desítky metrů) a&nbsp;uvnitř budov nefunguje.
-
 **VPS** (*Visual Positioning System*) určuje polohu a&nbsp;natočení telefonu porovnáním obrazu z&nbsp;kamery s&nbsp;předem pořízenou **mapou prostoru** (mračnem bodů). Přesnost je v&nbsp;řádu centimetrů a&nbsp;funguje i&nbsp;uvnitř. Použijeme **Immersal**, který nabízí bezplatnou licenci pro vývojáře, mobilní aplikaci pro mapování a&nbsp;SDK pro Unity.
 
 ``` Použitá verze: Unity 6000.4.0f1, Immersal SDK 2.5.0, AR Foundation 6.4 ```
-
-| Část | Obsah | Orientační čas |
-|---|---|---|
-| Mapování | účet, aplikace Immersal Mapper, vytvoření mapy | 30 min |
-| Projekt v&nbsp;Unity | SDK, ukázková scéna, stažení mapy | 35 min |
-| Obsah | umístění objektů, stav lokalizace, informační body | 60 min |
-| Test v&nbsp;terénu | sestavení a&nbsp;vyzkoušení na místě | 20 min |
 
 ## Co bude potřeba?
 
 - telefon s&nbsp;ARCore (Android) nebo ARKit (iPhone) – na mapování i&nbsp;na test aplikace
 - **Git** nainstalovaný v&nbsp;počítači (<https://git-scm.com/>) – Unity přes něj stahuje balíček SDK
 - projekt z&nbsp;minulého cvičení nebo nový projekt ze šablony **AR Mobile**
-
-[skripty po krocích](../assets/cviceni12/skripty_cviceni12.zip){ .md-button .md-button--primary }
 
 !!! warning "&nbsp;<span>Licence Immersal Free</span>"
     Bezplatná licence je určená pro nekomerční vývoj menších prostor: mapa může mít nejvýše **100 snímků** a&nbsp;aplikace musí po celou dobu zobrazovat **logo Immersal** (v&nbsp;ukázkových scénách je). Pro komerční použití je potřeba placená licence Pro nebo Enterprise.
@@ -62,7 +50,7 @@ V&nbsp;minulém cvičení byl obsah AR na stole nebo na značce. Pokud chceme vi
     - s&nbsp;limitem 100 snímků zmapujeme menší prostor, např. vstupní halu, chodbu nebo nádvoří
 
 <figure markdown>
-![](../assets/cviceni12/krok1.png){ width="400" }
+![](../assets/cviceni12/krok1.PNG){ width="400" }
     <figcaption>Mapování v&nbsp;aplikaci Immersal Mapper</figcaption>
 </figure>
 
@@ -75,8 +63,6 @@ V&nbsp;minulém cvičení byl obsah AR na stole nebo na značce. Pokud chceme vi
 - *File > Build Profiles* → **Android** → *Switch Platform* (pokud už není přepnuto)
 - *Immersal SDK > Project Validation* → **Fix all**; poskytovatele AR (*Google ARCore* v&nbsp;*XR Plug-in Management*) Unity nedovolí zapnout automaticky, zaškrtneme ho ručně
 
-!!! note "&nbsp;<span>Kompatibilita</span>"
-    Immersal SDK 2.5.0 uvádí podporu Unity 6 (testováno s&nbsp;6.3 LTS) a&nbsp;AR Foundation 5.1 a&nbsp;novější. S&nbsp;verzí 6000.4 by mělo fungovat stejně; případná varování vyřeší *Project Validation*.
 
 ### 3) Ukázková scéna a&nbsp;stažení mapy
 
@@ -453,10 +439,6 @@ public class KlepnutiNaObjekt : MonoBehaviour
 }
 ```
 
-<figure markdown>
-![](../assets/cviceni12/krok7.png){ width="400" }
-    <figcaption>Informační bod v&nbsp;zmapovaném prostoru</figcaption>
-</figure>
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 7) Informační body</span>"
 
@@ -674,13 +656,6 @@ public class KlepnutiNaObjekt : MonoBehaviour
 - vizualizaci mračna bodů přepneme na *Render Mode* **Editor Only**, aby ji uživatel neviděl
 - sestavíme aplikaci (**Build and Run**) a&nbsp;vyzkoušíme ji v&nbsp;různých částech zmapovaného prostoru a&nbsp;za jiného osvětlení
 - zapíšeme si, kde lokalizace funguje dobře a&nbsp;kde ne – špatná místa můžeme domapovat
-
-## Samostatná práce
-
-Zmapujte vlastní místo (např. vchod do fakulty, chodbu, nádvoří) a&nbsp;vytvořte aplikaci s&nbsp;alespoň třemi informačními body a&nbsp;jedním 3D modelem umístěným ve skutečném prostoru.
-
-!!! note "&nbsp;<span>Další ukázky v SDK</span>"
-    Balíček *Core Samples* obsahuje i&nbsp;scény **ContentPlacementSample** (umísťování obsahu přímo v&nbsp;telefonu a&nbsp;jeho uložení), **MultimapSample** (více map najednou), **NavigationSampleNavMesh** a&nbsp;**NavigationSampleGraph** (navigace v&nbsp;budově) a&nbsp;**MapDownloadSample** (stažení mapy za běhu aplikace).
 
 ???+ note "&nbsp;<span style="color:#448aff">Užitečné odkazy</span>"
     - Immersal – dokumentace: <https://developers.immersal.com/docs/>
