@@ -50,7 +50,7 @@ title: Cvičení 12
     - s&nbsp;limitem 100 snímků zmapujeme menší prostor, např. vstupní halu, chodbu nebo nádvoří
 
 <figure markdown>
-![](../assets/cviceni12/krok1.PNG){ width="400" }
+![](../assets/cviceni12/krok1.png){ width="400" }
     <figcaption>Mapování v&nbsp;aplikaci Immersal Mapper</figcaption>
 </figure>
 
