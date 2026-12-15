@@ -63,6 +63,14 @@ title: Cvičení 12
 - *File > Build Profiles* → **Android** → *Switch Platform* (pokud už není přepnuto)
 - *Immersal SDK > Project Validation* → **Fix all**; poskytovatele AR (*Google ARCore* v&nbsp;*XR Plug-in Management*) Unity nedovolí zapnout automaticky, zaškrtneme ho ručně
 
+!!! warning "&nbsp;<span>Aplikace se po sestavení nespustí</span>"
+    Pokud Unity po **Build and Run** hlásí `No activity in the manifest with action MAIN and category LAUNCHER`, aplikace se do telefonu nainstalovala, ale nedá se spustit. Příčinou je vlastní manifest `Assets/Plugins/Android/AndroidManifest.xml` (např. ze staršího projektu nebo SDK), který odkazuje na aktivitu `UnityPlayerActivity`. Unity 6 ale aplikaci ve výchozím nastavení spouští přes **GameActivity**.
+
+    Předejdeme tomu tak, že **před prvním sestavením** zkontrolujeme složku `Assets/Plugins/Android`:
+
+    - pokud v&nbsp;ní `AndroidManifest.xml` je a&nbsp;nic jsme do něj sami nepřidávali, soubor smažeme – Unity si vytvoří vlastní manifest se správnou aktivitou a&nbsp;oprávnění k&nbsp;internetu pro Immersal doplní samo,
+    - nebo v&nbsp;*Edit > Project Settings > Player* → *Other Settings* → **Application Entry Point** zaškrtneme **Activity** a&nbsp;odškrtneme **GameActivity**.
+
 
 ### 3) Ukázková scéna a&nbsp;stažení mapy
 
@@ -103,115 +111,65 @@ Uživatel by měl vědět, co aplikace dělá. Komponenta **Localizer** (objekt 
 | Událost | Kdy nastane |
 |---|---|
 | **On First Successful Localization** | první úspěšná lokalizace od spuštění |
-| **On Successful Localizations** (`int[]`) | po každé úspěšné lokalizaci, předává čísla map |
-| **On Failed Localizations** | když se lokalizace nepodaří v&nbsp;žádné mapě |
+| **On Successful Localizations** | po každé úspěšné lokalizaci |
+| **On Failed Localizations** | když se lokalizace nepodaří |
+
+Nám stačí první z&nbsp;nich: dokud poloha není nalezená, zobrazíme výzvu k&nbsp;rozhlížení, potom oznámíme, že je poloha nalezená.
 
 - na Canvas přidáme text *Text - TextMeshPro* (horní okraj obrazovky)
-- skript `StavLokalizace` dáme na nový prázdný objekt `Aplikace` a&nbsp;přiřadíme mu text
-- v&nbsp;Localizeru napojíme události: **+** → objekt `Aplikace` → funkce `StavLokalizace.PrvniLokalizace`, `UspesnaLokalizace` (v&nbsp;části *Dynamic int[]*) a `NeuspesnaLokalizace`
+- vytvoříme prázdný objekt `Aplikace`, přidáme mu skript `Lokalizace` a&nbsp;do pole *Text* přetáhneme text z&nbsp;Canvasu
+- v&nbsp;Localizeru v&nbsp;události **On First Successful Localization** klikneme na **+**, do pole objektu přetáhneme `Aplikace` a&nbsp;vybereme funkci `Lokalizace → PolohaNalezena()`
 
-``` csharp
-using TMPro;
-using UnityEngine;
+Nový skript vytvoříme v&nbsp;okně *Project* (*Create > Scripting > MonoBehaviour Script*), pojmenujeme ho `Lokalizace` a&nbsp;celý obsah nahradíme tímto kódem:
 
-// Zobrazuje stav lokalizace Immersal VPS na obrazovce.
-// Metody se volají z událostí komponenty Localizer (objekt ImmersalSDK → Localizer),
-// propojení se nastaví v Inspectoru.
-public class StavLokalizace : MonoBehaviour
-{
-    [SerializeField] TMP_Text text;
+=== "Lokalizace.cs"
 
-    int uspesne, neuspesne;
-    float casStartu;
-    bool nalezeno;
+    ``` csharp
+    using TMPro;
+    using UnityEngine;
 
-    void Start()
+    // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě.
+    public class Lokalizace : MonoBehaviour
     {
-        casStartu = Time.time;
-        Zobrazit("Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.");
-    }
+        [SerializeField] TMP_Text text;   // text na Canvasu
 
-    // Localizer → On First Successful Localization
-    public void PrvniLokalizace()
-    {
-        nalezeno = true;
-        Zobrazit($"Poloha nalezena za {Time.time - casStartu:F0} s");
-    }
+        // Start se zavolá jednou na začátku scény
+        void Start()
+        {
+            text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+        }
 
-    // Localizer → On Successful Localizations (Dynamic int[] = čísla map)
-    public void UspesnaLokalizace(int[] mapy)
-    {
-        uspesne++;
-        Zobrazit($"Lokalizováno v mapě {string.Join(", ", mapy)} · úspěšně {uspesne}×, neúspěšně {neuspesne}×");
+        // Localizer → On First Successful Localization
+        public void PolohaNalezena()
+        {
+            text.text = "Poloha nalezena";
+        }
     }
-
-    // Localizer → On Failed Localizations
-    public void NeuspesnaLokalizace()
-    {
-        neuspesne++;
-        if (!nalezeno)
-            Zobrazit($"Hledám polohu… (pokus {neuspesne})");
-    }
-
-    void Zobrazit(string zprava)
-    {
-        if (text != null) text.text = zprava;
-        Debug.Log(zprava);
-    }
-}
-```
+    ```
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 5) Stav lokalizace</span>"
 
-    === "StavLokalizace.cs"
+    === "Lokalizace.cs"
 
         ``` csharp
         using TMPro;
         using UnityEngine;
 
-        // Zobrazuje stav lokalizace Immersal VPS na obrazovce.
-        // Metody se volají z událostí komponenty Localizer (objekt ImmersalSDK → Localizer),
-        // propojení se nastaví v Inspectoru.
-        public class StavLokalizace : MonoBehaviour
+        // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě.
+        public class Lokalizace : MonoBehaviour
         {
-            [SerializeField] TMP_Text text;
+            [SerializeField] TMP_Text text;   // text na Canvasu
 
-            int uspesne, neuspesne;
-            float casStartu;
-            bool nalezeno;
-
+            // Start se zavolá jednou na začátku scény
             void Start()
             {
-                casStartu = Time.time;
-                Zobrazit("Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.");
+                text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
             }
 
             // Localizer → On First Successful Localization
-            public void PrvniLokalizace()
+            public void PolohaNalezena()
             {
-                nalezeno = true;
-                Zobrazit($"Poloha nalezena za {Time.time - casStartu:F0} s");
-            }
-
-            // Localizer → On Successful Localizations (Dynamic int[] = čísla map)
-            public void UspesnaLokalizace(int[] mapy)
-            {
-                uspesne++;
-                Zobrazit($"Lokalizováno v mapě {string.Join(", ", mapy)} · úspěšně {uspesne}×, neúspěšně {neuspesne}×");
-            }
-
-            // Localizer → On Failed Localizations
-            public void NeuspesnaLokalizace()
-            {
-                neuspesne++;
-                if (!nalezeno)
-                    Zobrazit($"Hledám polohu… (pokus {neuspesne})");
-            }
-
-            void Zobrazit(string zprava)
-            {
-                if (text != null) text.text = zprava;
-                Debug.Log(zprava);
+                text.text = "Poloha nalezena";
             }
         }
         ```
@@ -219,443 +177,233 @@ public class StavLokalizace : MonoBehaviour
 
 ### 6) Obsah až po lokalizaci
 
-Před první lokalizací neví aplikace, kde v&nbsp;mapě je, a&nbsp;obsah by se zobrazil na nesprávném místě. Skryjeme ho a&nbsp;po úspěšné lokalizaci ho plynule zobrazíme.
+Před první lokalizací aplikace neví, kde v&nbsp;mapě je, a&nbsp;obsah by se zobrazil na nesprávném místě. Proto ho na začátku skryjeme a&nbsp;zobrazíme ho až po nalezení polohy. Stačí rozšířit skript `Lokalizace` – napojení na Localizer zůstává stejné.
 
-- skript `ZobrazitPoLokalizaci` přidáme na objekt `Aplikace`, do pole *Obsah* přiřadíme `Content`
-- v&nbsp;Localizeru do **On First Successful Localization** přidáme funkci `ZobrazitPoLokalizaci.Zobrazit`
-- korutina (`IEnumerator` + `yield return null`) rozloží animaci do více snímků
+- do skriptu přidáme pole `obsah` a&nbsp;upravíme funkce `Start` a&nbsp;`PolohaNalezena` (viz níže)
+- na objektu `Aplikace` přetáhneme do nového pole *Obsah* objekt `Content`
+- po nalezení polohy text zmizí a&nbsp;objekty z&nbsp;`Content` se objeví na svých místech
 
-``` csharp
-using System.Collections;
-using UnityEngine;
+Upravený skript – nové řádky jsou zvýrazněné:
 
-// Obsah AR (objekt Content pod XR Space) se zobrazí až po první úspěšné lokalizaci –
-// do té doby by byl na špatném místě. Objekty se plynule „vynoří“ (zvětší z nuly).
-public class ZobrazitPoLokalizaci : MonoBehaviour
-{
-    [SerializeField] GameObject obsah;          // objekt Content
-    [SerializeField] float dobaAnimace = 1f;    // v sekundách
+=== "Lokalizace.cs"
 
-    void Start()
+    ``` csharp hl_lines="9 15 21-22"
+    using TMPro;
+    using UnityEngine;
+
+    // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě,
+    // a obsah AR ukáže až po nalezení polohy.
+    public class Lokalizace : MonoBehaviour
     {
-        obsah.SetActive(false);
-    }
+        [SerializeField] TMP_Text text;      // text na Canvasu
+        [SerializeField] GameObject obsah;   // objekt Content pod XR Space
 
-    // Localizer → On First Successful Localization
-    public void Zobrazit()
-    {
-        if (obsah.activeSelf) return;
-        obsah.SetActive(true);
-        StartCoroutine(Vynoreni());
-    }
-
-    IEnumerator Vynoreni()
-    {
-        // každý přímý potomek se zvětšuje kolem vlastního středu
-        Transform[] objekty = new Transform[obsah.transform.childCount];
-        Vector3[] meritka = new Vector3[objekty.Length];
-        for (int i = 0; i < objekty.Length; i++)
+        // Start se zavolá jednou na začátku scény
+        void Start()
         {
-            objekty[i] = obsah.transform.GetChild(i);
-            meritka[i] = objekty[i].localScale;
+            text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+            obsah.SetActive(false);   // dokud neznáme polohu, obsah by byl na špatném místě
         }
 
-        for (float t = 0f; t < dobaAnimace; t += Time.deltaTime)
+        // Localizer → On First Successful Localization
+        public void PolohaNalezena()
         {
-            float k = Mathf.SmoothStep(0f, 1f, t / dobaAnimace);
-            for (int i = 0; i < objekty.Length; i++)
-                objekty[i].localScale = meritka[i] * k;
-            yield return null;   // počkat na další snímek
+            text.gameObject.SetActive(false);   // text už není potřeba
+            obsah.SetActive(true);              // obsah se zobrazí na správném místě
         }
-
-        for (int i = 0; i < objekty.Length; i++)
-            objekty[i].localScale = meritka[i];
     }
-}
-```
+    ```
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 6) Obsah až po lokalizaci</span>"
 
-    === "ZobrazitPoLokalizaci.cs"
-
-        ``` csharp
-        using System.Collections;
-        using UnityEngine;
-
-        // Obsah AR (objekt Content pod XR Space) se zobrazí až po první úspěšné lokalizaci –
-        // do té doby by byl na špatném místě. Objekty se plynule „vynoří“ (zvětší z nuly).
-        public class ZobrazitPoLokalizaci : MonoBehaviour
-        {
-            [SerializeField] GameObject obsah;          // objekt Content
-            [SerializeField] float dobaAnimace = 1f;    // v sekundách
-
-            void Start()
-            {
-                obsah.SetActive(false);
-            }
-
-            // Localizer → On First Successful Localization
-            public void Zobrazit()
-            {
-                if (obsah.activeSelf) return;
-                obsah.SetActive(true);
-                StartCoroutine(Vynoreni());
-            }
-
-            IEnumerator Vynoreni()
-            {
-                // každý přímý potomek se zvětšuje kolem vlastního středu
-                Transform[] objekty = new Transform[obsah.transform.childCount];
-                Vector3[] meritka = new Vector3[objekty.Length];
-                for (int i = 0; i < objekty.Length; i++)
-                {
-                    objekty[i] = obsah.transform.GetChild(i);
-                    meritka[i] = objekty[i].localScale;
-                }
-
-                for (float t = 0f; t < dobaAnimace; t += Time.deltaTime)
-                {
-                    float k = Mathf.SmoothStep(0f, 1f, t / dobaAnimace);
-                    for (int i = 0; i < objekty.Length; i++)
-                        objekty[i].localScale = meritka[i] * k;
-                    yield return null;   // počkat na další snímek
-                }
-
-                for (int i = 0; i < objekty.Length; i++)
-                    objekty[i].localScale = meritka[i];
-            }
-        }
-        ```
-
-    === "StavLokalizace.cs – beze změny"
+    === "Lokalizace.cs"
 
         ``` csharp
         using TMPro;
         using UnityEngine;
 
-        // Zobrazuje stav lokalizace Immersal VPS na obrazovce.
-        // Metody se volají z událostí komponenty Localizer (objekt ImmersalSDK → Localizer),
-        // propojení se nastaví v Inspectoru.
-        public class StavLokalizace : MonoBehaviour
+        // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě,
+        // a obsah AR ukáže až po nalezení polohy.
+        public class Lokalizace : MonoBehaviour
         {
-            [SerializeField] TMP_Text text;
+            [SerializeField] TMP_Text text;      // text na Canvasu
+            [SerializeField] GameObject obsah;   // objekt Content pod XR Space
 
-            int uspesne, neuspesne;
-            float casStartu;
-            bool nalezeno;
-
+            // Start se zavolá jednou na začátku scény
             void Start()
             {
-                casStartu = Time.time;
-                Zobrazit("Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.");
+                text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+                obsah.SetActive(false);   // dokud neznáme polohu, obsah by byl na špatném místě
             }
 
             // Localizer → On First Successful Localization
-            public void PrvniLokalizace()
+            public void PolohaNalezena()
             {
-                nalezeno = true;
-                Zobrazit($"Poloha nalezena za {Time.time - casStartu:F0} s");
-            }
-
-            // Localizer → On Successful Localizations (Dynamic int[] = čísla map)
-            public void UspesnaLokalizace(int[] mapy)
-            {
-                uspesne++;
-                Zobrazit($"Lokalizováno v mapě {string.Join(", ", mapy)} · úspěšně {uspesne}×, neúspěšně {neuspesne}×");
-            }
-
-            // Localizer → On Failed Localizations
-            public void NeuspesnaLokalizace()
-            {
-                neuspesne++;
-                if (!nalezeno)
-                    Zobrazit($"Hledám polohu… (pokus {neuspesne})");
-            }
-
-            void Zobrazit(string zprava)
-            {
-                if (text != null) text.text = zprava;
-                Debug.Log(zprava);
+                text.gameObject.SetActive(false);   // text už není potřeba
+                obsah.SetActive(true);              // obsah se zobrazí na správném místě
             }
         }
         ```
 
 
-### 7) Informační body
+### 7) Zastavení lokalizace a&nbsp;mračno bodů
 
-Klepnutím na objekt v&nbsp;prostoru zobrazíme informace o&nbsp;něm.
+Localizer telefon lokalizuje stále dokola a&nbsp;po každé lokalizaci může obsah mírně posunout. Po několika úspěšných lokalizacích je poloha dost přesná, proto lokalizaci zastavíme. Obsah pak zůstane na místě a&nbsp;je umístěn stabilně díky sledování pohybu telefonu (AR Foundation).
 
-- na Canvas přidáme panel (*GameObject > UI (Canvas) > Panel*) s&nbsp;nadpisem, textem a&nbsp;tlačítkem **Zavřít**; skript `InfoPanel` dáme na Canvas a&nbsp;přiřadíme mu panel a&nbsp;oba texty, tlačítku nastavíme *On Click* → `InfoPanel.Zavrit`
-- objektům v `Content` přidáme komponentu **Box Collider** (nebo jiný Collider) a&nbsp;skript `InfoBod` s&nbsp;názvem a&nbsp;popisem
-- skript `KlepnutiNaObjekt` dáme na objekt `Aplikace` a&nbsp;přiřadíme mu `InfoPanel`
-- `Physics.Raycast` vyšle paprsek z&nbsp;kamery přes místo dotyku a&nbsp;vrátí první zasažený Collider
+- do skriptu `Lokalizace` přidáme pole `pocetLokalizaci`, počítadlo `uspesne` a&nbsp;funkci `UspesnaLokalizace` (viz níže); funkce `PauseSession()` lokalizaci pozastaví
+- v&nbsp;Localizeru v&nbsp;události **On Successful Localizations** klikneme na **+**, přetáhneme objekt `Aplikace` a&nbsp;vybereme `Lokalizace → UspesnaLokalizace()` (v&nbsp;nabídce v&nbsp;části *Static Parameters*)
 
-``` csharp
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.EnhancedTouch;
-using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
-using TouchPhase = UnityEngine.InputSystem.TouchPhase;
+Upravený skript – nové řádky jsou zvýrazněné:
 
-// Klepnutí na objekt s komponentou InfoBod zobrazí jeho informace v panelu.
-public class KlepnutiNaObjekt : MonoBehaviour
-{
-    [SerializeField] InfoPanel panel;
-    [SerializeField] float maxVzdalenost = 50f;   // v metrech
+=== "Lokalizace.cs"
 
-    void OnEnable() => EnhancedTouchSupport.Enable();
-    void OnDisable() => EnhancedTouchSupport.Disable();
+    ``` csharp hl_lines="1 11 13 29-35"
+    using Immersal;
+    using TMPro;
+    using UnityEngine;
 
-    void Update()
+    // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě,
+    // obsah AR ukáže až po nalezení polohy a po několika lokalizacích lokalizaci zastaví.
+    public class Lokalizace : MonoBehaviour
     {
-        foreach (Touch dotyk in Touch.activeTouches)
-        {
-            // krátké klepnutí: prst zvednut do 0,5 s a skoro bez posunu
-            if (dotyk.phase != TouchPhase.Ended) continue;
-            if (dotyk.time - dotyk.startTime > 0.5) continue;
-            if ((dotyk.screenPosition - dotyk.startScreenPosition).magnitude > 30f) continue;
-            if (DotykNaUI(dotyk.screenPosition)) continue;
+        [SerializeField] TMP_Text text;              // text na Canvasu
+        [SerializeField] GameObject obsah;           // objekt Content pod XR Space
+        [SerializeField] int pocetLokalizaci = 3;    // po kolika úspěšných lokalizacích se lokalizace zastaví
 
-            // paprsek z kamery přes místo dotyku do scény
-            Ray paprsek = Camera.main.ScreenPointToRay(dotyk.screenPosition);
-            if (Physics.Raycast(paprsek, out RaycastHit zasah, maxVzdalenost))
-            {
-                InfoBod bod = zasah.collider.GetComponentInParent<InfoBod>();
-                if (bod != null)
-                    panel.Zobrazit(bod.nazev, bod.popis);
-            }
+        int uspesne;   // počet dosavadních úspěšných lokalizací
+
+        // Start se zavolá jednou na začátku scény
+        void Start()
+        {
+            text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+            obsah.SetActive(false);   // dokud neznáme polohu, obsah by byl na špatném místě
+        }
+
+        // Localizer → On First Successful Localization
+        public void PolohaNalezena()
+        {
+            text.gameObject.SetActive(false);   // text už není potřeba
+            obsah.SetActive(true);              // obsah se zobrazí na správném místě
+        }
+
+        // Localizer → On Successful Localizations
+        public void UspesnaLokalizace()
+        {
+            uspesne++;
+            if (uspesne == pocetLokalizaci)
+                ImmersalSDK.Instance.Session.PauseSession();   // lokalizace se zastaví, obsah se už nebude posouvat
         }
     }
+    ```
 
-    static bool DotykNaUI(Vector2 pozice)
+Mračno bodů se hodí při ladění, ale v&nbsp;hotové aplikaci překáží. Přidáme tlačítko, které ho zobrazí a&nbsp;skryje – funkci doplníme do stejného skriptu `Lokalizace`.
+
+- vizualizace mračna bodů musí mít *Render Mode* **Editor And Runtime** (krok 3), jinak se v&nbsp;telefonu nezobrazí vůbec
+- do skriptu přidáme pole `mracno` a&nbsp;funkci `PrepnoutMracno` (viz níže)
+- na objektu `Aplikace` přetáhneme do nového pole *Mracno* objekt vizualizace mračna bodů (najdeme ho tlačítkem **Select visualization** u&nbsp;*XR Map*)
+- na Canvas přidáme tlačítko **Mračno bodů** (*GameObject > UI (Canvas) > Button - TextMeshPro*) a&nbsp;nastavíme mu *On Click* → objekt `Aplikace` → `Lokalizace → PrepnoutMracno()`
+
+Upravený skript – nové řádky jsou zvýrazněné:
+
+=== "Lokalizace.cs"
+
+    ``` csharp hl_lines="12 39-43"
+    using Immersal;
+    using TMPro;
+    using UnityEngine;
+
+    // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě,
+    // obsah AR ukáže až po nalezení polohy a po několika lokalizacích lokalizaci zastaví.
+    // Tlačítkem lze zobrazit a skrýt mračno bodů.
+    public class Lokalizace : MonoBehaviour
     {
-        if (EventSystem.current == null) return false;
-        PointerEventData data = new PointerEventData(EventSystem.current) { position = pozice };
-        List<RaycastResult> vysledky = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(data, vysledky);
-        return vysledky.Count > 0;
+        [SerializeField] TMP_Text text;              // text na Canvasu
+        [SerializeField] GameObject obsah;           // objekt Content pod XR Space
+        [SerializeField] GameObject mracno;          // objekt vizualizace mračna bodů pod XR Map
+        [SerializeField] int pocetLokalizaci = 3;    // po kolika úspěšných lokalizacích se lokalizace zastaví
+
+        int uspesne;   // počet dosavadních úspěšných lokalizací
+
+        // Start se zavolá jednou na začátku scény
+        void Start()
+        {
+            text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+            obsah.SetActive(false);   // dokud neznáme polohu, obsah by byl na špatném místě
+        }
+
+        // Localizer → On First Successful Localization
+        public void PolohaNalezena()
+        {
+            text.gameObject.SetActive(false);   // text už není potřeba
+            obsah.SetActive(true);              // obsah se zobrazí na správném místě
+        }
+
+        // Localizer → On Successful Localizations
+        public void UspesnaLokalizace()
+        {
+            uspesne++;
+            if (uspesne == pocetLokalizaci)
+                ImmersalSDK.Instance.Session.PauseSession();   // lokalizace se zastaví, obsah se už nebude posouvat
+        }
+
+        // tlačítko Mračno bodů → On Click
+        public void PrepnoutMracno()
+        {
+            mracno.SetActive(!mracno.activeSelf);   // skryté mračno zobrazí, zobrazené skryje
+        }
     }
-}
-```
+    ```
 
+??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 7) Zastavení lokalizace a&nbsp;mračno bodů</span>"
 
-??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 7) Informační body</span>"
-
-    === "InfoBod.cs"
+    === "Lokalizace.cs"
 
         ``` csharp
-        using UnityEngine;
-
-        // Informace k objektu v AR. Objekt musí mít Collider (např. Box Collider),
-        // jinak na něj nejde klepnout.
-        public class InfoBod : MonoBehaviour
-        {
-            public string nazev;
-            [TextArea(3, 10)] public string popis;
-
-            void Awake()
-            {
-                if (GetComponentInChildren<Collider>() == null)
-                    Debug.LogWarning($"{name}: InfoBod potřebuje Collider, jinak na něj nejde klepnout.");
-            }
-        }
-        ```
-
-    === "InfoPanel.cs"
-
-        ``` csharp
+        using Immersal;
         using TMPro;
         using UnityEngine;
 
-        // Panel s informacemi o objektu (UI na Canvasu).
-        public class InfoPanel : MonoBehaviour
+        // Zobrazí na obrazovce, jestli už aplikace našla svou polohu v mapě,
+        // obsah AR ukáže až po nalezení polohy a po několika lokalizacích lokalizaci zastaví.
+        // Tlačítkem lze zobrazit a skrýt mračno bodů.
+        public class Lokalizace : MonoBehaviour
         {
-            [SerializeField] GameObject okno;      // panel, který se zobrazuje a skrývá
-            [SerializeField] TMP_Text nadpis;
-            [SerializeField] TMP_Text text;
+            [SerializeField] TMP_Text text;              // text na Canvasu
+            [SerializeField] GameObject obsah;           // objekt Content pod XR Space
+            [SerializeField] GameObject mracno;          // objekt vizualizace mračna bodů pod XR Map
+            [SerializeField] int pocetLokalizaci = 3;    // po kolika úspěšných lokalizacích se lokalizace zastaví
 
+            int uspesne;   // počet dosavadních úspěšných lokalizací
+
+            // Start se zavolá jednou na začátku scény
             void Start()
             {
-                okno.SetActive(false);
-            }
-
-            public void Zobrazit(string titulek, string popis)
-            {
-                nadpis.text = titulek;
-                text.text = popis;
-                okno.SetActive(true);
-            }
-
-            // tlačítko Zavřít → On Click
-            public void Zavrit()
-            {
-                okno.SetActive(false);
-            }
-        }
-        ```
-
-    === "KlepnutiNaObjekt.cs"
-
-        ``` csharp
-        using System.Collections.Generic;
-        using UnityEngine;
-        using UnityEngine.EventSystems;
-        using UnityEngine.InputSystem.EnhancedTouch;
-        using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
-        using TouchPhase = UnityEngine.InputSystem.TouchPhase;
-
-        // Klepnutí na objekt s komponentou InfoBod zobrazí jeho informace v panelu.
-        public class KlepnutiNaObjekt : MonoBehaviour
-        {
-            [SerializeField] InfoPanel panel;
-            [SerializeField] float maxVzdalenost = 50f;   // v metrech
-
-            void OnEnable() => EnhancedTouchSupport.Enable();
-            void OnDisable() => EnhancedTouchSupport.Disable();
-
-            void Update()
-            {
-                foreach (Touch dotyk in Touch.activeTouches)
-                {
-                    // krátké klepnutí: prst zvednut do 0,5 s a skoro bez posunu
-                    if (dotyk.phase != TouchPhase.Ended) continue;
-                    if (dotyk.time - dotyk.startTime > 0.5) continue;
-                    if ((dotyk.screenPosition - dotyk.startScreenPosition).magnitude > 30f) continue;
-                    if (DotykNaUI(dotyk.screenPosition)) continue;
-
-                    // paprsek z kamery přes místo dotyku do scény
-                    Ray paprsek = Camera.main.ScreenPointToRay(dotyk.screenPosition);
-                    if (Physics.Raycast(paprsek, out RaycastHit zasah, maxVzdalenost))
-                    {
-                        InfoBod bod = zasah.collider.GetComponentInParent<InfoBod>();
-                        if (bod != null)
-                            panel.Zobrazit(bod.nazev, bod.popis);
-                    }
-                }
-            }
-
-            static bool DotykNaUI(Vector2 pozice)
-            {
-                if (EventSystem.current == null) return false;
-                PointerEventData data = new PointerEventData(EventSystem.current) { position = pozice };
-                List<RaycastResult> vysledky = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(data, vysledky);
-                return vysledky.Count > 0;
-            }
-        }
-        ```
-
-    === "StavLokalizace.cs – beze změny"
-
-        ``` csharp
-        using TMPro;
-        using UnityEngine;
-
-        // Zobrazuje stav lokalizace Immersal VPS na obrazovce.
-        // Metody se volají z událostí komponenty Localizer (objekt ImmersalSDK → Localizer),
-        // propojení se nastaví v Inspectoru.
-        public class StavLokalizace : MonoBehaviour
-        {
-            [SerializeField] TMP_Text text;
-
-            int uspesne, neuspesne;
-            float casStartu;
-            bool nalezeno;
-
-            void Start()
-            {
-                casStartu = Time.time;
-                Zobrazit("Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.");
+                text.text = "Hledám polohu… Pomalu se rozhlížejte po zmapovaném prostoru.";
+                obsah.SetActive(false);   // dokud neznáme polohu, obsah by byl na špatném místě
             }
 
             // Localizer → On First Successful Localization
-            public void PrvniLokalizace()
+            public void PolohaNalezena()
             {
-                nalezeno = true;
-                Zobrazit($"Poloha nalezena za {Time.time - casStartu:F0} s");
+                text.gameObject.SetActive(false);   // text už není potřeba
+                obsah.SetActive(true);              // obsah se zobrazí na správném místě
             }
 
-            // Localizer → On Successful Localizations (Dynamic int[] = čísla map)
-            public void UspesnaLokalizace(int[] mapy)
+            // Localizer → On Successful Localizations
+            public void UspesnaLokalizace()
             {
                 uspesne++;
-                Zobrazit($"Lokalizováno v mapě {string.Join(", ", mapy)} · úspěšně {uspesne}×, neúspěšně {neuspesne}×");
+                if (uspesne == pocetLokalizaci)
+                    ImmersalSDK.Instance.Session.PauseSession();   // lokalizace se zastaví, obsah se už nebude posouvat
             }
 
-            // Localizer → On Failed Localizations
-            public void NeuspesnaLokalizace()
+            // tlačítko Mračno bodů → On Click
+            public void PrepnoutMracno()
             {
-                neuspesne++;
-                if (!nalezeno)
-                    Zobrazit($"Hledám polohu… (pokus {neuspesne})");
-            }
-
-            void Zobrazit(string zprava)
-            {
-                if (text != null) text.text = zprava;
-                Debug.Log(zprava);
+                mracno.SetActive(!mracno.activeSelf);   // skryté mračno zobrazí, zobrazené skryje
             }
         }
         ```
-
-    === "ZobrazitPoLokalizaci.cs – beze změny"
-
-        ``` csharp
-        using System.Collections;
-        using UnityEngine;
-
-        // Obsah AR (objekt Content pod XR Space) se zobrazí až po první úspěšné lokalizaci –
-        // do té doby by byl na špatném místě. Objekty se plynule „vynoří“ (zvětší z nuly).
-        public class ZobrazitPoLokalizaci : MonoBehaviour
-        {
-            [SerializeField] GameObject obsah;          // objekt Content
-            [SerializeField] float dobaAnimace = 1f;    // v sekundách
-
-            void Start()
-            {
-                obsah.SetActive(false);
-            }
-
-            // Localizer → On First Successful Localization
-            public void Zobrazit()
-            {
-                if (obsah.activeSelf) return;
-                obsah.SetActive(true);
-                StartCoroutine(Vynoreni());
-            }
-
-            IEnumerator Vynoreni()
-            {
-                // každý přímý potomek se zvětšuje kolem vlastního středu
-                Transform[] objekty = new Transform[obsah.transform.childCount];
-                Vector3[] meritka = new Vector3[objekty.Length];
-                for (int i = 0; i < objekty.Length; i++)
-                {
-                    objekty[i] = obsah.transform.GetChild(i);
-                    meritka[i] = objekty[i].localScale;
-                }
-
-                for (float t = 0f; t < dobaAnimace; t += Time.deltaTime)
-                {
-                    float k = Mathf.SmoothStep(0f, 1f, t / dobaAnimace);
-                    for (int i = 0; i < objekty.Length; i++)
-                        objekty[i].localScale = meritka[i] * k;
-                    yield return null;   // počkat na další snímek
-                }
-
-                for (int i = 0; i < objekty.Length; i++)
-                    objekty[i].localScale = meritka[i];
-            }
-        }
-        ```
-
-
-### 8) Test na místě
-
-- vizualizaci mračna bodů přepneme na *Render Mode* **Editor Only**, aby ji uživatel neviděl
-- sestavíme aplikaci (**Build and Run**) a&nbsp;vyzkoušíme ji v&nbsp;různých částech zmapovaného prostoru a&nbsp;za jiného osvětlení
-- zapíšeme si, kde lokalizace funguje dobře a&nbsp;kde ne – špatná místa můžeme domapovat
 
 ???+ note "&nbsp;<span style="color:#448aff">Užitečné odkazy</span>"
     - Immersal – dokumentace: <https://developers.immersal.com/docs/>

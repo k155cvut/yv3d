@@ -92,19 +92,21 @@ title: Cvičení 11
 - prázdný objekt *GameObject > Create Empty* pojmenujeme `MenuComponent` a&nbsp;přetáhneme na něj skript
 - u&nbsp;tlačítka v&nbsp;komponentě *Button* → *On Click ()* → **+** → přetáhneme `MenuComponent` → vybereme funkci `Menu → OtevritMarkerlessAR()`
 
-``` csharp
-using UnityEngine;
+=== "Menu.cs"
 
-// Ovládání hlavního menu aplikace.
-// Metody jsou veřejné (public), aby je šlo v Inspectoru přiřadit tlačítkům (On Click).
-public class Menu : MonoBehaviour
-{
-    public void OtevritMarkerlessAR()
+    ``` csharp
+    using UnityEngine;
+
+    // Ovládání hlavního menu aplikace.
+    // Metody jsou veřejné (public), aby je šlo v Inspectoru přiřadit tlačítkům (On Click).
+    public class Menu : MonoBehaviour
     {
-        Debug.Log("Kliknuto na tlačítko Markerless AR");
+        public void OtevritMarkerlessAR()
+        {
+            Debug.Log("Kliknuto na tlačítko Markerless AR");
+        }
     }
-}
-```
+    ```
 
 Po spuštění (*Play*) a&nbsp;kliknutí na tlačítko se v&nbsp;okně *Console* objeví zpráva.
 
@@ -141,25 +143,66 @@ Po spuštění (*Play*) a&nbsp;kliknutí na tlačítko se v&nbsp;okně *Console*
 - ve scéně `MarkerlessAR` přidáme tlačítko **Zpět** (*GameObject > UI (Canvas) > Button - TextMeshPro*) a&nbsp;umístíme ho do levého horního rohu (*Rect Transform* → *Anchor Presets* → vlevo nahoře); na Canvasu nastavíme *Canvas Scaler* stejně jako v&nbsp;menu
 - na tlačítko přidáme skript `Zpet` a&nbsp;v&nbsp;*On Click ()* vybereme samotné tlačítko → `Zpet → ZpetDoMenu()`
 
-``` csharp
-using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.XR.ARFoundation;
+Upravený skript `Menu` – nové řádky jsou zvýrazněné:
 
-// Tlačítko Zpět v AR scéně – ukončí AR a vrátí se do menu.
-// Skript dáme přímo na tlačítko a v On Click vybereme Zpet → ZpetDoMenu().
-public class Zpet : MonoBehaviour
-{
-    [SerializeField] string sceneMenu = "Menu";
+=== "Menu.cs"
 
-    public void ZpetDoMenu()
+    ``` csharp hl_lines="2-3 9-10 15 18-22 24-29"
+    using UnityEngine;
+    using UnityEngine.SceneManagement;
+    using UnityEngine.XR.ARFoundation;
+
+    // Ovládání hlavního menu aplikace.
+    // Metody jsou veřejné (public), aby je šlo v Inspectoru přiřadit tlačítkům (On Click).
+    public class Menu : MonoBehaviour
     {
-        // ukončí AR, aby se při dalším otevření AR scény spustila čistá AR session
-        LoaderUtility.Deinitialize();
-        SceneManager.LoadScene(sceneMenu);
+        // názvy scén musí odpovídat souborům scén a scény musí být v Build Profiles → Scene List
+        [SerializeField] string sceneMarkerless = "MarkerlessAR";
+
+        public void OtevritMarkerlessAR()
+        {
+            Debug.Log("Kliknuto na tlačítko Markerless AR");
+            OtevritARScenu(sceneMarkerless);
+        }
+
+        public void Ukoncit()
+        {
+            Debug.Log("Ukončení aplikace");   // v editoru se aplikace neukončí
+            Application.Quit();
+        }
+
+        void OtevritARScenu(string nazev)
+        {
+            // spustí AR (ARCore/ARKit) – potřebné, když se do AR scény vracíme opakovaně
+            LoaderUtility.Initialize();
+            SceneManager.LoadScene(nazev);
+        }
     }
-}
-```
+    ```
+
+Nový skript `Zpet`:
+
+=== "Zpet.cs"
+
+    ``` csharp
+    using UnityEngine;
+    using UnityEngine.SceneManagement;
+    using UnityEngine.XR.ARFoundation;
+
+    // Tlačítko Zpět v AR scéně – ukončí AR a vrátí se do menu.
+    // Skript dáme přímo na tlačítko a v On Click vybereme Zpet → ZpetDoMenu().
+    public class Zpet : MonoBehaviour
+    {
+        [SerializeField] string sceneMenu = "Menu";
+
+        public void ZpetDoMenu()
+        {
+            // ukončí AR, aby se při dalším otevření AR scény spustila čistá AR session
+            LoaderUtility.Deinitialize();
+            SceneManager.LoadScene(sceneMenu);
+        }
+    }
+    ```
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 4) Přepínání scén</span>"
 
@@ -239,41 +282,43 @@ Proměnné označené `[SerializeField]` (nebo `public`) se zobrazí v&nbsp;Insp
 - vytvoříme skript `Otaceni` a&nbsp;přidáme ho kostelu (*Add Component* nebo přetažením)
 - po spuštění se kostel otáčí a&nbsp;v&nbsp;*Console* vidíme pořadí volání metod; při vypnutí objektu v&nbsp;Inspectoru (zaškrtávátko u&nbsp;názvu) se zavolá `OnDisable`
 
-``` csharp
-using UnityEngine;
+=== "Otaceni.cs"
 
-// Otáčení objektu kolem svislé osy + výpis základních metod životního cyklu skriptu.
-public class Otaceni : MonoBehaviour
-{
-    [SerializeField] float rychlost = 30f;   // stupně za sekundu, lze měnit v Inspectoru
+    ``` csharp
+    using UnityEngine;
 
-    void Awake()
+    // Otáčení objektu kolem svislé osy + výpis základních metod životního cyklu skriptu.
+    public class Otaceni : MonoBehaviour
     {
-        Debug.Log($"{name}: Awake – objekt vznikl");
-    }
+        [SerializeField] float rychlost = 30f;   // stupně za sekundu, lze měnit v Inspectoru
 
-    void OnEnable()
-    {
-        Debug.Log($"{name}: OnEnable – objekt/skript byl zapnut");
-    }
+        void Awake()
+        {
+            Debug.Log($"{name}: Awake – objekt vznikl");
+        }
 
-    void Start()
-    {
-        Debug.Log($"{name}: Start – těsně před prvním Update");
-    }
+        void OnEnable()
+        {
+            Debug.Log($"{name}: OnEnable – objekt/skript byl zapnut");
+        }
 
-    void Update()
-    {
-        // Time.deltaTime = doba od minulého snímku → rychlost nezávisí na počtu snímků za sekundu
-        transform.Rotate(0f, rychlost * Time.deltaTime, 0f, Space.World);
-    }
+        void Start()
+        {
+            Debug.Log($"{name}: Start – těsně před prvním Update");
+        }
 
-    void OnDisable()
-    {
-        Debug.Log($"{name}: OnDisable – objekt/skript byl vypnut");
+        void Update()
+        {
+            // Time.deltaTime = doba od minulého snímku → rychlost nezávisí na počtu snímků za sekundu
+            transform.Rotate(0f, rychlost * Time.deltaTime, 0f, Space.World);
+        }
+
+        void OnDisable()
+        {
+            Debug.Log($"{name}: OnDisable – objekt/skript byl vypnut");
+        }
     }
-}
-```
+    ```
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 5) Skripty v C# – životní cyklus</span>"
 
@@ -397,76 +442,78 @@ public class Otaceni : MonoBehaviour
 - první dotyk na rovinu postaví krychli, tažením jedním prstem ji posouváme po rovině; ve scéně je vždy jen jedna krychle
 - v&nbsp;editoru klikneme levým tlačítkem myši do roviny v&nbsp;okně *Game* a&nbsp;tažením se stisknutým tlačítkem krychli posouváme (pravé tlačítko myši slouží k&nbsp;rozhlížení)
 
-``` csharp
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.EnhancedTouch;
-using UnityEngine.XR.ARFoundation;
-using UnityEngine.XR.ARSubsystems;
-using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+=== "UmisteniObjektu.cs"
 
-// Prvním dotykem na rovinu vytvoří objekt z prefabu, tažením jedním prstem ho posouvá po rovině.
-// Skript patří na XR Origin (tam je komponenta AR Raycast Manager).
-public class UmisteniObjektu : MonoBehaviour
-{
-    [SerializeField] GameObject prefab;   // co se má vytvořit (krychle, později kostel)
+    ``` csharp
+    using System.Collections.Generic;
+    using UnityEngine;
+    using UnityEngine.InputSystem;
+    using UnityEngine.InputSystem.EnhancedTouch;
+    using UnityEngine.XR.ARFoundation;
+    using UnityEngine.XR.ARSubsystems;
+    using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
-    ARRaycastManager raycastManager;
-    List<ARRaycastHit> zasahy = new List<ARRaycastHit>();
-    GameObject objekt;   // jediná kopie objektu ve scéně
-
-    void Awake()
+    // Prvním dotykem na rovinu vytvoří objekt z prefabu, tažením jedním prstem ho posouvá po rovině.
+    // Skript patří na XR Origin (tam je komponenta AR Raycast Manager).
+    public class UmisteniObjektu : MonoBehaviour
     {
-        raycastManager = GetComponent<ARRaycastManager>();
-    }
+        [SerializeField] GameObject prefab;   // co se má vytvořit (krychle, později kostel)
 
-    void OnEnable()
-    {
-        EnhancedTouchSupport.Enable();
-    }
+        ARRaycastManager raycastManager;
+        List<ARRaycastHit> zasahy = new List<ARRaycastHit>();
+        GameObject objekt;   // jediná kopie objektu ve scéně
 
-    void OnDisable()
-    {
-        EnhancedTouchSupport.Disable();
-    }
-
-    void Update()
-    {
-        if (!Dotyk(out Vector2 bod)) return;
-
-        // paprsek z místa dotyku – průsečík s nalezenou rovinou
-        if (!raycastManager.Raycast(bod, zasahy, TrackableType.PlaneWithinPolygon)) return;
-        Pose poloha = zasahy[0].pose;
-
-        if (objekt == null)
-            objekt = Instantiate(prefab, poloha.position, poloha.rotation);   // první dotyk: posadit
-        else
-            objekt.transform.position = poloha.position;                      // další dotyky: posunout
-    }
-
-    // Vrátí true, když se obrazovky dotýká právě jeden prst (v editoru je stisknuté levé tlačítko myši).
-    bool Dotyk(out Vector2 bod)
-    {
-        bod = Vector2.zero;
-
-        // telefon: právě jeden prst
-        if (Touch.activeTouches.Count == 1)
+        void Awake()
         {
-            bod = Touch.activeTouches[0].screenPosition;
-            return true;
+            raycastManager = GetComponent<ARRaycastManager>();
         }
 
-        // editor: držené levé tlačítko myši
-        if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+        void OnEnable()
         {
-            bod = Mouse.current.position.ReadValue();
-            return true;
+            EnhancedTouchSupport.Enable();
         }
-        return false;
+
+        void OnDisable()
+        {
+            EnhancedTouchSupport.Disable();
+        }
+
+        void Update()
+        {
+            if (!Dotyk(out Vector2 bod)) return;
+
+            // paprsek z místa dotyku – průsečík s nalezenou rovinou
+            if (!raycastManager.Raycast(bod, zasahy, TrackableType.PlaneWithinPolygon)) return;
+            Pose poloha = zasahy[0].pose;
+
+            if (objekt == null)
+                objekt = Instantiate(prefab, poloha.position, poloha.rotation);   // první dotyk: posadit
+            else
+                objekt.transform.position = poloha.position;                      // další dotyky: posunout
+        }
+
+        // Vrátí true, když se obrazovky dotýká právě jeden prst (v editoru je stisknuté levé tlačítko myši).
+        bool Dotyk(out Vector2 bod)
+        {
+            bod = Vector2.zero;
+
+            // telefon: právě jeden prst
+            if (Touch.activeTouches.Count == 1)
+            {
+                bod = Touch.activeTouches[0].screenPosition;
+                return true;
+            }
+
+            // editor: držené levé tlačítko myši
+            if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+            {
+                bod = Mouse.current.position.ReadValue();
+                return true;
+            }
+            return false;
+        }
     }
-}
-```
+    ```
 
 ??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 7) Krychle na rovině</span>"
 
