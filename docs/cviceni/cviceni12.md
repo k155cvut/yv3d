@@ -61,13 +61,14 @@ title: Cvičení 12
 - *Window > Package Manager* → **+** → *Add package from git URL* → `https://github.com/immersal/imdk-unity.git` → *Add*
 
 !!! tip "&nbsp;<span>Instalace bez Gitu – ze zipu</span>"
-    Pokud v&nbsp;počítači není Git, Unity balíček z&nbsp;adresy nestáhne. SDK pak nainstalujeme ručně:
+    Pokud v&nbsp;počítači není Git, Unity balíček z&nbsp;adresy nestáhne. SDK pak nainstalujeme ze staženého zipu:
 
     - na stránce <https://github.com/immersal/imdk-unity> klikneme na **Code** → **Download ZIP**
-    - zip rozbalíme a&nbsp;celou rozbalenou složku (`imdk-unity-main`, obsahuje soubor `package.json`) přesuneme do složky `Packages` našeho projektu (vedle souboru `manifest.json`)
-    - po návratu do Unity se balíček načte sám a&nbsp;v&nbsp;*Package Manageru* se objeví jako **Immersal SDK** (v&nbsp;části *In Project*); dál pokračujeme stejně jako při instalaci z&nbsp;Gitu
+    - zip rozbalíme do složky, kde zůstane natrvalo – nejlépe přímo do složky projektu (vedle složky `Assets`)
+    - *Window > Package Manager* → **+** → *Add package from disk* (v&nbsp;některých verzích Unity *Install package from disk*) → v&nbsp;rozbalené složce `imdk-unity-main` vybereme soubor `package.json` → *Otevřít*
+    - dál pokračujeme stejně jako při instalaci z&nbsp;Gitu
 
-    Složka balíčku je pak součástí projektu – při kopírování projektu na jiný počítač se přenese s&nbsp;ním. Novější verzi SDK nainstalujeme tak, že složku nahradíme nově staženou.
+    Unity si balíček nezkopíruje, jen si zapamatuje cestu k&nbsp;rozbalené složce. Složku proto po instalaci nepřesouváme ani nemažeme – projekt by balíček přestal najít.
 
 - pokud Unity upozorní na nový Input System, potvrdíme a&nbsp;necháme editor restartovat
 - *File > Build Profiles* → **Android** → *Switch Platform* (pokud už není přepnuto)
