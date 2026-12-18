@@ -25,7 +25,7 @@ title: Cvičení 12
 ## Co bude potřeba?
 
 - telefon s&nbsp;ARCore (Android) nebo ARKit (iPhone) – na mapování i&nbsp;na test aplikace
-- **Git** nainstalovaný v&nbsp;počítači (<https://git-scm.com/>) – Unity přes něj stahuje balíček SDK
+- **Git** nainstalovaný v&nbsp;počítači (<https://git-scm.com/>) – Unity přes něj stahuje balíček SDK; bez Gitu lze SDK nainstalovat i&nbsp;ze zipu (viz krok 2)
 - projekt z&nbsp;minulého cvičení nebo nový projekt ze šablony **AR Mobile**
 
 !!! warning "&nbsp;<span>Licence Immersal Free</span>"
@@ -59,6 +59,16 @@ title: Cvičení 12
 ### 2) Instalace Immersal SDK
 
 - *Window > Package Manager* → **+** → *Add package from git URL* → `https://github.com/immersal/imdk-unity.git` → *Add*
+
+!!! tip "&nbsp;<span>Instalace bez Gitu – ze zipu</span>"
+    Pokud v&nbsp;počítači není Git, Unity balíček z&nbsp;adresy nestáhne. SDK pak nainstalujeme ručně:
+
+    - na stránce <https://github.com/immersal/imdk-unity> klikneme na **Code** → **Download ZIP**
+    - zip rozbalíme a&nbsp;celou rozbalenou složku (`imdk-unity-main`, obsahuje soubor `package.json`) přesuneme do složky `Packages` našeho projektu (vedle souboru `manifest.json`)
+    - po návratu do Unity se balíček načte sám a&nbsp;v&nbsp;*Package Manageru* se objeví jako **Immersal SDK** (v&nbsp;části *In Project*); dál pokračujeme stejně jako při instalaci z&nbsp;Gitu
+
+    Složka balíčku je pak součástí projektu – při kopírování projektu na jiný počítač se přenese s&nbsp;ním. Novější verzi SDK nainstalujeme tak, že složku nahradíme nově staženou.
+
 - pokud Unity upozorní na nový Input System, potvrdíme a&nbsp;necháme editor restartovat
 - *File > Build Profiles* → **Android** → *Switch Platform* (pokud už není přepnuto)
 - *Immersal SDK > Project Validation* → **Fix all**; poskytovatele AR (*Google ARCore* v&nbsp;*XR Plug-in Management*) Unity nedovolí zapnout automaticky, zaškrtneme ho ručně
